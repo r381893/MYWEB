@@ -1,98 +1,67 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
-
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
   <title>庫洛米留言板</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>💜</text></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div class="container">
-    <header>
-      <h1>庫洛米留言板 ❤️</h1>
-      
-      <!-- 登入狀態區 -->
-      <div id="auth-section" class="auth-section">
-        <div id="user-info" style="display: none;">
-          <img id="user-avatar" src="" alt="avatar" class="user-avatar">
-          <span id="user-name"></span>
-          <button class="logout-btn" onclick="signOutUser()">登出</button>
-        </div>
-        <button id="login-btn" class="google-login-btn" onclick="signInWithGoogle()">
-          🔐 使用 Google 登入
-        </button>
+  <header class="top">
+    <div class="wrap bar">
+      <h1>庫洛米留言板</h1>
+      <div class="tools">
+        <button id="theme-btn" type="button" aria-label="換背景顏色">🎨</button>
+        <button id="music-btn" type="button" aria-label="播放音樂" aria-pressed="false">🎵</button>
+        <button id="logout-btn" type="button" hidden>登出</button>
       </div>
-      
-      <div class="header-controls">
-        <button id="wallpaper-btn" class="theme-btn" onclick="changeWallpaper()" title="更換背景">🎨 更換背景</button>
-      </div>
-
-      <div class="avatar-selector" id="avatar-selector">
-        <!-- Avatars will be injected by script.js -->
-      </div>
-
-      <div class="input-area">
-        <div class="nickname-row">
-          <input type="text" id="nickname" placeholder="你的暱稱 (選填)" class="nickname-input">
-          <div class="quick-nicknames">
-            <button onclick="setNickname('Luzia')">Luzia</button>
-            <button onclick="setNickname('Jack')">Jack</button>
-          </div>
-        </div>
-        <textarea id="message" placeholder="留下你的訊息..."></textarea>
-
-        <div class="stickers">
-          <span onclick="addSticker('💀')">💀</span>
-          <span onclick="addSticker('💜')">💜</span>
-          <span onclick="addSticker('😈')">😈</span>
-          <span onclick="addSticker('🎀')">🎀</span>
-          <span onclick="addSticker('✨')">✨</span>
-          <span onclick="addSticker('🌸')">🌸</span>
-          <span onclick="addSticker('🍰')">🍰</span>
-          <span onclick="addSticker('🥺')">🥺</span>
-          <span onclick="addSticker('🔥')">🔥</span>
-          <span onclick="addSticker('👻')">👻</span>
-        </div>
-
-        <button class="submit-btn" onclick="submitMessage()">送出留言</button>
-        
-        <!-- 未登入提示 -->
-        <p id="login-required-msg" class="login-required-msg" style="display: none;">
-          💡 請先登入才能發送留言
-        </p>
-      </div>
-    </header>
-
-    <div class="search-container">
-      <input type="text" id="search-input" placeholder="🔍 搜尋留言..." oninput="filterMessages()">
     </div>
+  </header>
 
-    <section id="messages" class="messages-section"></section>
+  <main class="wrap">
+    <section class="card composer" aria-label="寫留言">
+      <div id="login-box">
+        <p>登入後就能留言、按愛心和回覆。</p>
+        <button id="login-btn" class="primary" type="button">用 Google 登入</button>
+      </div>
+      <form id="form" hidden>
+        <fieldset>
+          <legend>選頭像</legend>
+          <div id="avatars" class="avatars"></div>
+        </fieldset>
+        <div class="names">
+          <label for="nickname">暱稱</label>
+          <input id="nickname" type="text" maxlength="50" autocomplete="off">
+          <button type="button" class="chip" data-name="Luzia">Luzia</button>
+          <button type="button" class="chip" data-name="Jack">Jack</button>
+        </div>
+        <label for="message">想說什麼？</label>
+        <textarea id="message" rows="3" maxlength="2000"></textarea>
+        <div class="send">
+          <div id="stickers" class="stickers" role="group" aria-label="加貼圖"></div>
+          <button class="primary" type="submit" id="submit-btn">送出留言</button>
+        </div>
+      </form>
+    </section>
 
-    <footer>
-      <p>© 2025 庫洛米留言板 All Rights Reserved</p>
-    </footer>
-  </div>
+    <div class="find">
+      <h2>大家的留言 <span id="count"></span></h2>
+      <input id="search" type="search" placeholder="搜尋留言" aria-label="搜尋留言">
+    </div>
+    <p id="status" class="status" role="status">正在載入留言…</p>
+    <section id="messages" aria-label="留言列表"></section>
+  </main>
 
-  <!-- Music Player -->
-  <div class="music-player">
-    <button id="music-btn" onclick="toggleMusic()">🎵</button>
-    <audio id="bg-music" loop>
-      <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
-      Your browser does not support the audio element.
-    </audio>
-  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <audio id="bg-music" loop preload="none" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
 
-  <!-- Falling Animation Container -->
-  <div id="falling-container"></div>
-
-  <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="script.js"></script>
 </body>
-
 </html>

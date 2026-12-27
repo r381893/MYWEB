@@ -2,10 +2,29 @@
   "rules": {
     "messages": {
       ".read": true,
-      ".write": "auth != null",
       "$messageId": {
-        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid)",
-        ".validate": "newData.hasChildren(['name', 'message', 'time', 'uid'])"
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)))",
+        ".validate": "data.exists() || newData.hasChildren(['name', 'message', 'time', 'uid'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 50" },
+        "message": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
+        "time": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "uid": { ".validate": "newData.isString()" },
+        "avatar": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "ip": { ".write": "auth != null && !newData.exists()", ".validate": false },
+        "likes": {
+          ".write": "auth != null && data.parent().child('message').exists() && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "replies": {
+          "$replyId": {
+            ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().child('message').exists()",
+            ".validate": "newData.hasChildren(['content', 'time'])",
+            "content": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000" },
+            "time": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
       }
     }
   }
